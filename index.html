@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14532d">
+<title>إدارة معمل المبيدات</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#183326}
+header{background:#14532d;color:white;padding:22px 16px}
+header h2{margin:0 0 8px}
+header p{margin:0;font-size:14px}
+nav{display:flex;overflow-x:auto;background:white;padding:10px;gap:8px}
+nav button{border:0;padding:12px;border-radius:8px;background:#e5eee7;white-space:nowrap}
+nav button.active{background:#166534;color:white}
+main{padding:15px;max-width:900px;margin:auto}
+.card{background:white;padding:16px;border-radius:12px;margin-bottom:13px;box-shadow:0 2px 7px #0001}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#e1f1e5;padding:15px;border-radius:10px}
+.stat strong{display:block;font-size:22px;margin-top:8px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.action{background:#166534;color:white;border:0;border-radius:8px;padding:13px;width:100%;font-size:16px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:right}
+h3{color:#166534}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#667}
+</style>
+</head>
+<body>
+
+<header>
+<h2>معمل المبيدات والمستحضرات الزراعية</h2>
+<p>نظام الإدارة والمخزون والإنتاج والمبيعات</p>
+</header>
+
+<nav>
+<button class="active" onclick="show('home',this)">الرئيسية</button>
+<button onclick="show('stock',this)">المخزون</button>
+<button onclick="show('sales',this)">المبيعات</button>
+<button onclick="show('expenses',this)">المصروفات</button>
+<button onclick="show('staff',this)">الموظفون</button>
+<button onclick="show('reports',this)">التقارير</button>
+</nav>
+
+<main>
+
+<section id="home">
+<h3>لوحة التحكم</h3>
+<div class="stats">
+<div class="stat">أصناف المخزون<strong id="stockCount">0</strong></div>
+<div class="stat">المبيعات<strong id="salesTotal">0</strong></div>
+<div class="stat">المصروفات<strong id="expensesTotal">0</strong></div>
+<div class="stat">صافي الحركة<strong id="balance">0</strong></div>
+</div>
+<div class="card">
+<h3>مرحباً بك في نظام المعمل</h3>
+<p>يمكنك إدارة بيانات المعمل وحفظها على هذا الجهاز.</p>
+<p>العملة: الريال اليمني</p>
+</div>
+</section>
+
+<section id="stock" class="hidden">
+<div class="card">
+<h3>إضافة صنف للمخزون</h3>
+<input id="itemName" placeholder="اسم الصنف">
+<input id="itemQty" type="number" min="0" placeholder="الكمية">
+<input id="itemPrice" type="number" min="0" placeholder="سعر الوحدة بالريال">
+<button class="action" onclick="addStock()">حفظ الصنف</button>
+</div>
+<div class="card">
+<h3>قائمة المخزون</h3>
+<div id="stockList"></div>
+</div>
+</section>
+
+<section id="sales" class="hidden">
+<div class="card">
+<h3>تسجيل عملية بيع</h3>
+<input id="saleName" placeholder="اسم المنتج أو المبيد">
+<input id="saleCustomer" placeholder="اسم العميل">
+<input id="saleAmount" type="number" min="0" placeholder="المبلغ بالريال اليمني">
+<button class="action" onclick="addSale()">حفظ البيع</button>
+</div>
+<div class="card"><h3>سجل المبيعات</h3><div id="salesList"></div></div>
+</section>
+
+<section id="expenses" class="hidden">
+<div class="card">
+<h3>تسجيل مصروف</h3>
+<input id="expenseName" placeholder="بيان المصروف">
+<input id="expenseAmount" type="number" min="0" placeholder="المبلغ بالريال">
+<button class="action" onclick="addExpense()">حفظ المصروف</button>
+</div>
+<div class="card"><h3>سجل المصروفات</h3><div id="expensesList"></div></div>
+</section>
+
+<section id="staff" class="hidden">
+<div class="card">
+<h3>إضافة موظف</h3>
+<input id="staffName" placeholder="اسم الموظف">
+<select id="staffRole">
+<option>مدير المعمل</option>
+<option>محاسب</option>
+<option>مسؤول مخزون</option>
+<option>موظف إنتاج</option>
+<option>موظف مبيعات</option>
+</select>
+<button class="action" onclick="addStaff()">إضافة الموظف</button>
+</div>
+<div class="card"><h3>الموظفون</h3><div id="staffList"></div></div>
+</section>
+
+<section id="reports" class="hidden">
+<div class="card">
+<h3>التقرير المالي</h3>
+<p>إجمالي المبيعات: <strong id="reportSales">0</strong> ريال</p>
+<p>إجمالي المصروفات: <strong id="reportExpenses">0</strong> ريال</p>
+<p>الفرق: <strong id="reportBalance">0</strong> ريال</p>
+<button class="action" onclick="backup()">تنزيل نسخة احتياطية</button>
+<button class="action" onclick="restore()">استعادة نسخة احتياطية</button>
+</div>
+</section>
+
+</main>
+<footer>نظام إدارة المعمل © 2026</footer>
+
+<script>
+const defaults={stock:[],sales:[],expenses:[],staff:[]};
+let db;
+try{
+ db=JSON.parse(localStorage.getItem('labData'))||defaults;
+}catch(e){db=defaults}
+function save(){
+ localStorage.setItem('labData',JSON.stringify(db));
+ render();
+}
+function show(id,btn){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ render();
+}
+function addStock(){
+ let n=itemName.value.trim(),q=Number(itemQty.value),p=Number(itemPrice.value);
+ if(!n||q<=0||p<0||!itemQty.value||!itemPrice.value)return alert('أدخل بيانات الصنف بشكل صحيح');
+ db.stock.push({n,q,p});
+ itemName.value=itemQty.value=itemPrice.value='';
+ save();
+}
+function addSale(){
+ let n=saleName.value.trim(),c=saleCustomer.value.trim(),a=Number(saleAmount.value);
+ if(!n||!c||a<=0)return alert('أكمل بيانات البيع');
+ db.sales.push({n,c,a,date:new Date().toLocaleDateString('ar')});
+ saleName.value=saleCustomer.value=saleAmount.value='';
+ save();
+}
+function addExpense(){
+ let n=expenseName.value.trim(),a=Number(expenseAmount.value);
+ if(!n||a<=0)return alert('أكمل بيانات المصروف');
+ db.expenses.push({n,a,date:new Date().toLocaleDateString('ar')});
+ expenseName.value=expenseAmount.value='';
+ save();
+}
+function addStaff(){
+ let n=staffName.value.trim(),r=staffRole.value;
+ if(!n)return alert('أدخل اسم الموظف');
+ db.staff.push({n,r});
+ staffName.value='';
+ save();
+}
+function list(items,kind){
+ if(!items.length)return '<p>لا توجد بيانات حتى الآن</p>';
+ return '<table><tbody>'+items.map((x,i)=>
+ '<tr><td>'+escapeHTML(x.n)+'</td><td>'+
+ (x.q!==undefined?'الكمية: '+x.q:
+ x.a!==undefined?'المبلغ: '+x.a+' ريال':
+ escapeHTML(x.r||''))+
+ '</td><td><button onclick="removeItem(\''+kind+'\','+i+')">حذف</button></td></tr>'
+ ).join('')+'</tbody></table>';
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function removeItem(k,i){
+ if(confirm('هل تريد حذف هذا السجل؟')){db[k].splice(i,1);save();}
+}
+function render(){
+ let st=db.sales.reduce((s,x)=>s+x.a,0);
+ let ex=db.expenses.reduce((s,x)=>s+x.a,0);
+ stockCount.textContent=db.stock.length;
+ salesTotal.textContent=st.toLocaleString('ar');
+ expensesTotal.textContent=ex.toLocaleString('ar');
+ balance.textContent=(st-ex).toLocaleString('ar');
+ stockList.innerHTML=list(db.stock,'stock');
+ salesList.innerHTML=list(db.sales,'sales');
+ expensesList.innerHTML=list(db.expenses,'expenses');
+ staffList.innerHTML=list(db.staff,'staff');
+ reportSales.textContent=st.toLocaleString('ar');
+ reportExpenses.textContent=ex.toLocaleString('ar');
+ reportBalance.textContent=(st-ex).toLocaleString('ar');
+}
+function backup(){
+ let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(b);
+ a.download='lab-backup.json';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+function restore(){
+ let f=document.createElement('input');
+ f.type='file';f.accept='.json,application/json';
+ f.onchange=()=>{
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let x=JSON.parse(reader.result);
+ if(!x.stock||!x.sales||!x.expenses||!x.staff)throw Error();
+ db=x;save();alert('تمت الاستعادة');
+ }catch(e){alert('ملف النسخة الاحتياطية غير صالح');}
+ };
+ reader.readAsText(f.files[0]);
+ };
+ f.click();
+}
+render();
+</script>
+</body>
+</html>
